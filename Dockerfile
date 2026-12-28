@@ -9,15 +9,10 @@ RUN npm run build
 # Build and publish .NET 10 API
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api-build
 WORKDIR /app
-COPY Partner.sln ./
 COPY src/Partner.Domain/Partner.Domain.csproj src/Partner.Domain/
 COPY src/Partner.Application/Partner.Application.csproj src/Partner.Application/
 COPY src/Partner.Infrastructure/Partner.Infrastructure.csproj src/Partner.Infrastructure/
 COPY src/Partner.Api/Partner.Api.csproj src/Partner.Api/
-COPY tests/Partner.Domain.Tests/Partner.Domain.Tests.csproj tests/Partner.Domain.Tests/
-COPY tests/Partner.Integration.Tests/Partner.Integration.Tests.csproj tests/Partner.Integration.Tests/
-COPY scripts/CategoryReview/CategoryReview.csproj scripts/CategoryReview/
-COPY scripts/ProductReport/ProductReport.csproj scripts/ProductReport/
 RUN dotnet restore src/Partner.Api/Partner.Api.csproj
 
 COPY src/ src/
