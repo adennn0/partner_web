@@ -9,8 +9,8 @@ const focusableSelector = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(',');
 
-export function useAccessibleDialog(active: boolean, onClose: () => void) {
-  const dialogRef = useRef<HTMLElement | null>(null);
+export function useAccessibleDialog<T extends HTMLElement = HTMLElement>(active: boolean, onClose: () => void) {
+  const dialogRef = useRef<T | null>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
 

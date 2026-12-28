@@ -91,7 +91,7 @@ export default function ActivitiesPanel({ language, getCsrfToken }: { language: 
   const [capacityDraft, setCapacityDraft] = useState(8);
   const [startDraft, setStartDraft] = useState(() => localDateTime(24));
   const [endDraft, setEndDraft] = useState(() => localDateTime(25));
-  const activityDialogRef = useAccessibleDialog(showForm, () => {
+  const activityDialogRef = useAccessibleDialog<HTMLFormElement>(showForm, () => {
     if (!busy) { setShowForm(false); setEditing(null); }
   });
 
