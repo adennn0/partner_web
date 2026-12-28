@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_DB: partner_dev
+      POSTGRES_USER: partner_dev
+      POSTGRES_PASSWORD: ${PARTNER_DB_PASSWORD:?Set PARTNER_DB_PASSWORD in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - partner-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U partner_dev -d partner_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  partner-postgres:

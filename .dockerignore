@@ -1,0 +1,15 @@
+.git
+.env
+.local
+.dist
+**/bin
+**/obj
+web/node_modules
+web/dist
+tests
+scripts
+debug.log
+docs
+Partner_*.md
+Product_*.md
+__pycache__

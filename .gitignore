@@ -1,0 +1,18 @@
+**/bin/
+**/obj/
+web/node_modules/
+web/dist/
+.env
+.local/
+*.user
+*.suo
+debug.log
+
+# Local planning & handoff notes (kept locally, not published to GitHub)
+Partner_*.md
+Product_*.md
+docs/
+
+# Python browser tests
+__pycache__/
+*.pyc

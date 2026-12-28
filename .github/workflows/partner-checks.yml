@@ -1,0 +1,59 @@
+name: Partner checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: partner_test
+          POSTGRES_PASSWORD: local_ci_only
+          POSTGRES_DB: partner_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U partner_test -d partner_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      ConnectionStrings__Partner: Host=localhost;Port=5432;Database=partner_test;Username=partner_test;Password=local_ci_only
+      PARTNER_TEST_CONNECTION: Host=localhost;Port=5432;Database=partner_test;Username=partner_test;Password=local_ci_only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build and migrate
+        run: |
+          dotnet restore Partner.sln
+          dotnet build Partner.sln --no-restore
+          dotnet tool install --global dotnet-ef --version 10.0.16
+          dotnet ef database update --no-build --project src/Partner.Infrastructure --startup-project src/Partner.Api
+      - name: .NET tests
+        run: dotnet test Partner.sln --no-build
+      - name: Web build and browser tests
+        run: |
+          npm ci --prefix web
+          npm run build --prefix web
+          node --experimental-strip-types --test tests/web/roomMessageSync.test.mjs
+          python -m pip install -r tests/browser/requirements.txt
+          python -m playwright install --with-deps chromium
+          npm run dev --prefix web -- --host 127.0.0.1 > /tmp/partner-vite.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:5173 > /dev/null; then break; fi
+            sleep 1
+          done
+          PARTNER_WEB_URL=http://127.0.0.1:5173 python -m unittest discover -s tests/browser -v
